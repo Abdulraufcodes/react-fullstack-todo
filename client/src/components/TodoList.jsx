@@ -1,8 +1,11 @@
+
 function TodoList({todos, ToggleTodo, editingId, editText, editinput, seteditText, seteditingId, updateTodo, delTodo}){
+  console.log(todos)
     return(
         <>
             <div className="mt-3 border border-white rounded-2xl p-2">
             <ul>
+              {todos.length == 0 && <p className="text-xl">No todos yet</p>}
               {todos.map((todo) => {
                 return <li key={todo._id} className=" flex gap-3 mt-2">
                   <div className="flex justify-between w-full">
@@ -18,7 +21,7 @@ function TodoList({todos, ToggleTodo, editingId, editText, editinput, seteditTex
                         : <span className={todo.isCompleted ? 'line-through' : ''} onDoubleClick={() => { seteditingId(todo._id), seteditText(todo.desc) }}>{todo.desc}</span>
                       }
                     </div>
-                    <div><button className="" onClick={() => { delTodo(todo) }}>&#215;</button></div>
+                    <div><button className="cursor-pointer" onClick={() => { delTodo(todo) }}>&#215;</button></div>
                   </div>
                 </li>
               })}
