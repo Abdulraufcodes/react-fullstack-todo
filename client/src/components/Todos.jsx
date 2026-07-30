@@ -1,6 +1,7 @@
 import { useRef, useState, useEffect } from "react"
 import TodoInput from "./TodoInput"
 import TodoList from "./TodoList"
+import { useNavigate } from "react-router-dom"
 
 function Todos() {
 
@@ -19,6 +20,8 @@ function Todos() {
 
     //getting token from localstorage
     const token = localStorage.getItem('token')
+
+    const navigate = useNavigate()
 
     useEffect(() => {
         getTodos()
@@ -41,11 +44,19 @@ function Todos() {
                 setLoading(true)
                 let response = await fetch('http://localhost:3000/todos', {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' ,Authorization: `Bearer ${token}`},
+                    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
                     body: JSON.stringify({
                         'desc': input.current.value
                     })
                 })
+                //handling expired tokens
+                if (response.status === 401) {
+                    localStorage.removeItem("token");
+                    localStorage.removeItem("user");
+                    navigate("/login", { replace: true });
+                    return;
+                }
+
                 input.current.value = ''
                 let data = await response.text()
                 getTodos()
@@ -63,9 +74,16 @@ function Todos() {
     async function getTodos() {
         try {
             seterror('')
-            let response = await fetch('http://localhost:3000/todos', { 
-                headers: { 'Content-Type': 'application/json' ,Authorization: `Bearer ${token}`} 
+            let response = await fetch('http://localhost:3000/todos', {
+                headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` }
             })
+            //handling expired tokens
+            if (response.status === 401) {
+                localStorage.removeItem("token");
+                localStorage.removeItem("user");
+                navigate("/login", { replace: true });
+                return;
+            }
             let todos = await response.json()
             settodos(todos)
         }
@@ -80,8 +98,15 @@ function Todos() {
             seterror('')
             let response = await fetch(`http://localhost:3000/todos/${todo._id}`, {
                 method: 'DELETE',
-                headers:{Authorization: `Bearer ${token}`}
+                headers: { Authorization: `Bearer ${token}` }
             })
+            //handling expired tokens
+            if (response.status === 401) {
+                localStorage.removeItem("token");
+                localStorage.removeItem("user");
+                navigate("/login", { replace: true });
+                return;
+            }
             getTodos()
             let data = await response.text()
             console.log(data)
@@ -97,11 +122,18 @@ function Todos() {
             seterror('')
             let response = await fetch(`http://localhost:3000/todos/${todo._id}`, {
                 method: 'PATCH',
-                headers: { 'Content-Type': 'application/json' ,Authorization: `Bearer ${token}`},
+                headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
                 body: JSON.stringify({
                     'isCompleted': !todo.isCompleted
                 })
             })
+            //handling expired tokens
+            if (response.status === 401) {
+                localStorage.removeItem("token");
+                localStorage.removeItem("user");
+                navigate("/login", { replace: true });
+                return;
+            }
             let data = await response.text()
             console.log(data)
             getTodos()
@@ -137,11 +169,18 @@ function Todos() {
             if (editText !== '') {
                 let response = await fetch(`http://localhost:3000/todos/${todo._id}`, {
                     method: 'PATCH',
-                    headers: { 'Content-Type': 'application/json' ,Authorization: `Bearer ${token}`},
+                    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
                     body: JSON.stringify({
                         'desc': editText
                     })
                 })
+                //handling expired tokens
+                if (response.status === 401) {
+                    localStorage.removeItem("token");
+                    localStorage.removeItem("user");
+                    navigate("/login", { replace: true });
+                    return;
+                }
                 let data = await response.text()
                 console.log(data)
                 seteditingId(null)
